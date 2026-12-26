@@ -1,0 +1,30 @@
+:root {
+  --bg: #020a02;
+  --fg: #33ff66;
+  --dim: #1c8c3a;
+  --err: #ff5555;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  padding: 3rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+}
+main { max-width: 32rem; margin: 0 auto; }
+form { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+label { width: 100%; }
+input, button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--dim);
+  padding: .6rem;
+}
+input { flex: 1; min-width: 12rem; }
+button { cursor: pointer; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--fg); }
+#status { color: var(--err); }
+ul { list-style: none; padding: 0; }
+li button { width: 100%; text-align: left; margin-top: .5rem; }
+

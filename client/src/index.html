@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hackforum</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>hackforum</h1>
+  <form id="connect">
+    <label for="server">Server address</label>
+    <input id="server" placeholder="192.168.1.149:3000" autocapitalize="off" spellcheck="false" required>
+    <button>Connect</button>
+  </form>
+  <p id="status" role="status"></p>
+  <ul id="recent" aria-label="Recent servers"></ul>
+</main>
+<script src="main.js"></script>
+</body>
+</html>
+

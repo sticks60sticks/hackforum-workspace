@@ -1,0 +1,16 @@
+/target/
+**/target/
+/dist/
+**/dist/
+**/forum.db*
+**/*.sqlite*
+/client/src-tauri/gen/schemas/
+/client/src-tauri/gen/android/
+client/src-tauri/icons/*
+!client/src-tauri/icons/icon.png
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+

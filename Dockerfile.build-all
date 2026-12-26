@@ -1,0 +1,79 @@
+FROM rust:1-slim-bookworm
+
+ENV CARGO_HOME=/usr/local/cargo \
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk \
+    NDK_HOME=/opt/android-sdk/ndk/27.2.12479018 \
+    JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 \
+    PATH=/usr/local/cargo/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/java-17-openjdk-amd64/bin:${PATH}
+
+ARG ANDROID_COMMAND_LINE_TOOLS=13114758
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential \
+      ca-certificates \
+      clang \
+      curl \
+      dpkg-dev \
+      file \
+      gcc-aarch64-linux-gnu \
+      g++-aarch64-linux-gnu \
+      libayatana-appindicator3-dev \
+      libssl-dev \
+      libwebkit2gtk-4.1-dev \
+      libxdo-dev \
+      librsvg2-dev \
+      llvm \
+      lld \
+      mingw-w64 \
+      nsis \
+      openjdk-17-jdk-headless \
+      pkg-config \
+      python3 \
+      unzip \
+      wget \
+      zip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN rustup target add \
+      aarch64-unknown-linux-gnu \
+      aarch64-linux-android \
+      armv7-linux-androideabi \
+      i686-linux-android \
+      x86_64-linux-android \
+      x86_64-pc-windows-gnu \
+      x86_64-pc-windows-msvc
+
+RUN cargo install tauri-cli --version "^2" --locked \
+    && cargo install --locked cargo-xwin
+
+RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" \
+    && curl --fail --location --silent --show-error \
+      "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_COMMAND_LINE_TOOLS}_latest.zip" \
+      --output /tmp/android-command-line-tools.zip \
+    && mkdir -p /tmp/android-command-line-tools \
+    && unzip -q /tmp/android-command-line-tools.zip -d /tmp/android-command-line-tools \
+    && mv /tmp/android-command-line-tools/cmdline-tools "${ANDROID_HOME}/cmdline-tools/latest" \
+    && yes | sdkmanager --sdk_root="${ANDROID_HOME}" --licenses >/dev/null \
+    && sdkmanager --sdk_root="${ANDROID_HOME}" \
+      "platform-tools" \
+      "platforms;android-35" \
+      "build-tools;35.0.0" \
+      "ndk;27.2.12479018" \
+    && rm -rf /tmp/android-command-line-tools /tmp/android-command-line-tools.zip
+
+RUN curl --fail --location --silent --show-error \
+      "https://raw.githubusercontent.com/nsis-dev/nsis/a96303eae3115221471bb127fa916a13d8bf9ecd/Include/Win/RestartManager.nsh" \
+      --output /tmp/RestartManager.nsh \
+    && echo "67149978412da9b283e2e1abe48a360093df9caf6363373e2cabe463978b7c0e  /tmp/RestartManager.nsh" \
+      | sha256sum --check --status \
+    && install -D -m 644 /tmp/RestartManager.nsh \
+      /usr/share/nsis/Include/Win/RestartManager.nsh \
+    && rm /tmp/RestartManager.nsh
+
+WORKDIR /workspace
+COPY scripts/build-all-in-container.sh /usr/local/bin/build-all-in-container
+RUN chmod +x /usr/local/bin/build-all-in-container
+
+ENTRYPOINT ["/usr/local/bin/build-all-in-container"]
+

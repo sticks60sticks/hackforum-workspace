@@ -1,0 +1,17 @@
+.git
+**/.git
+target
+**/target
+dist
+**/dist
+**/forum.db*
+**/*.sqlite*
+**/.env
+**/.env.*
+!**/.env.example
+client/src-tauri/gen/android
+client/src-tauri/icons/*
+!client/src-tauri/icons/icon.png
+README.md
+compose.yaml
+
